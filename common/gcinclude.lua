@@ -1018,9 +1018,50 @@ function gcinclude.DoWeaponskill(profile)
     if profile.OnWeaponskill ~= nil then profile.OnWeaponskill(ws, mode) end
 end
 
+---------------------------------------------------------------------------
+-- Shooting with a chosen ammo (/shoot, /bolt)
+---------------------------------------------------------------------------
+--[[
+/shoot <ammo name> fires /ra <t> with that ammo, e.g. /shoot Silver Bullet.
+/bolt <name> is short for /shoot <name> Bolt, e.g. /bolt Blind fires a Blind Bolt.
+How it works: the command remembers the ammo and sends /ra <t>. DoPreshot and DoMidshot put that
+ammo in the Ammo slot after every set (so it wins over Preshot / Midshot), and the shot uses it.
+After the shot the ammo is forgotten, and your idle/TP sets put your normal ammo back on
+(if they have an Ammo slot). If the shot never goes off (no target, out of range) the ammo is
+forgotten after 5 seconds so a later plain /ra isn't affected. You need a ranged weapon that
+fires that ammo (crossbow for bolts, gun for bullets).
+]]
+local shotAmmo, shotId = nil, 0;
+
+function gcinclude.Shoot(ammo)
+    if ammo == nil or ammo == '' then
+        gcinclude.Message('Usage: /shoot <ammo name>  or  /bolt <Blind|Acid|Sleep|Holy|Bloody|Venom>');
+        return;
+    end
+    shotAmmo = ammo;
+    shotId = shotId + 1;
+    local id = shotId;
+    AshitaCore:GetChatManager():QueueCommand(1, '/ra <t>');
+    (function() if shotId == id then shotAmmo = nil end end):once(5);
+end
+
+-- Everything after the command name, joined back together ("Silver", "Bullet" -> "Silver Bullet").
+local function RestOfArgs(args)
+    local words = {};
+    for i = 2, #args do words[#words + 1] = args[i] end
+    return table.concat(words, ' ');
+end
+
+gcinclude.AddCommand('shoot', function(args) gcinclude.Shoot(RestOfArgs(args)) end);
+gcinclude.AddCommand('bolt', function(args)
+    local name = RestOfArgs(args);
+    gcinclude.Shoot(name ~= '' and (name .. ' Bolt') or nil);
+end);
+
 function gcinclude.DoPreshot(profile)
     gcinclude.EquipIfExists('Preshot');
     if profile.OnPreshot ~= nil then profile.OnPreshot() end
+    if shotAmmo ~= nil then gFunc.Equip('Ammo', shotAmmo) end
 end
 
 function gcinclude.DoMidshot(profile)
@@ -1034,6 +1075,11 @@ function gcinclude.DoMidshot(profile)
     if ammo ~= nil and ammo.Name == 'Bloody Bolt' then gcinclude.EquipIfExists('Bloody_Bolt') end
     if profile.OnMidshot ~= nil then profile.OnMidshot(mode) end
     if gcdisplay.GetToggle('TH') then gcinclude.EquipIfExists('TH') end
+    -- /shoot or /bolt ammo goes on last, then is forgotten once the shot is under way.
+    if shotAmmo ~= nil then
+        gFunc.Equip('Ammo', shotAmmo);
+        shotAmmo = nil;
+    end
 end
 
 -- Wire every LuAshitacast handler of a profile to the generic ones. Jobs can still replace any of them afterwards.

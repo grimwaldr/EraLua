@@ -63,7 +63,9 @@ A job's own bind on the same key wins over these.
 
 ## Common commands
 
-`/dt` `/meleeset` `/nukeset` `/setcycle <cycle> <value>` `/wsdistance` `/gcmessages` `/gckeys` `/gcdisplay` `/craftset` `/fishset` `/helmset` `/rrset`
+`/dt` `/meleeset` `/nukeset` `/setcycle <cycle> <value>` `/wsdistance` `/gcmessages` `/gckeys` `/gcdisplay` `/craftset` `/fishset` `/helmset` `/rrset` `/shoot` `/bolt`
+
+`/shoot <ammo>` fires `/ra <t>` with that ammo for one shot (`/shoot Silver Bullet`), and `/bolt <name>` is short for a status bolt (`/bolt Blind` = Blind Bolt). The ammo goes on over Preshot and Midshot, and your idle/TP sets put your normal ammo back afterwards. If the shot never fires, it's dropped after 5 seconds.
 
 Holding a fishing rod in the Range slot equips the Fishing set automatically (rod and bait stay on). `/fishset` and `/helmset` force those sets on; each slot uses the HQ piece first, then NQ.
 

@@ -6,7 +6,7 @@ RNG - Phoenix XI (75 cap). Set order and naming: "Generic job handlers" in commo
 Ranged: Preshot (commented out, see the set) | Midshot -> Midshot_Acc (/meleeset Acc) -> Barrage (Midshot_Acc first).
 Engaged at night (18:00-06:00): Tp_Night on top of your TP set.
 WS: Ws_Default -> Ws_<Mode> -> Ws_SlugShot / Ws_Detonator / Ws_Trueflight (+ Korin Obi when day/weather help)... Ranged WS skip the distance check.
-Commands: /meleeset (Default/Acc) /dt /setcycle /wsdistance /gckeys /gcdisplay
+Commands: /bolt <name> /shoot <ammo> /meleeset (Default/Acc) /dt /setcycle /wsdistance /gckeys /gcdisplay
 ]]
 
 local sets = {
@@ -156,8 +156,11 @@ profile.Packer = {
 profile.KeyBinds = {
     {'=', '/lac fwd meleeset'},
     {'+=', '/lac fwd dt'},
-    {'e', '/equip ammo "Acid Bolt"; /ra <t>'},
-    {'+e', '/equip ammo "Silver Bullet"; /ra <t>'},
+    -- One-shot ammo (/bolt and /shoot, shared in common/gcinclude.lua): the named ammo goes in Ammo for
+    -- that shot only and /ra <t> fires; your sets put your normal ammo back afterwards.
+    -- /bolt Acid = Acid Bolt (needs a crossbow), /shoot Silver Bullet (needs a gun). q is a plain /ra.
+    {'e', '/lac fwd bolt Acid'},
+    {'+e', '/lac fwd shoot Silver Bullet'},
     {'q', '/ra <t>'},
     {'+q', '/ws "Slug Shot" <t>'},
     {'^q', '/ws "Detonator" <t>'},

@@ -432,16 +432,6 @@ profile.HandleMidcast = function()
     end
 end
 
-profile.OnCommand = function(args)
-    if args[1] == 'synth' then
-        for i = 1, tonumber(args[2]) or 1 do
-            AshitaCore:GetChatManager():QueueCommand(-1, '/lastsynth');
-            coroutine.sleep(23);
-        end
-        AshitaCore:GetChatManager():QueueCommand(-1, '/p <call20>');
-    end
-end
-
 profile.OnLoad = function()
     gSettings.AllowAddSet = true;
     gcinclude.SetupJob(profile, {

@@ -17,7 +17,7 @@ Phoenix notes:
   Minstrel's Ring needs HP at or under 75% AND TP under 100 when the song starts (latent "hp_under_tp_under_100").
   Threnody spells carry the counter element (Ice Threnody is Fire), so the auto staff picks the right one.
   Ajase Beads is not BRD-wearable on Phoenix, so it is not in Song_Precast.
-Commands: /fight /swords /forcestring /meleeset /dt /setcycle /wsdistance /synth # /gckeys /gcdisplay
+Commands: /fight /swords /forcestring /meleeset /dt /setcycle /wsdistance /gckeys /gcdisplay
 ]]
 
 local sets = {
@@ -468,16 +468,6 @@ end
 
 profile.OnMidcast = function(spell)
     if spell.Skill == 'Singing' and gcdisplay.GetToggle('String') then gcinclude.EquipIfExists('Harp') end
-end
-
-profile.OnCommand = function(args)
-    if args[1] == 'synth' then
-        for i = 1, tonumber(args[2]) or 1 do
-            AshitaCore:GetChatManager():QueueCommand(-1, '/lastsynth');
-            coroutine.sleep(23);
-        end
-        AshitaCore:GetChatManager():QueueCommand(-1, '/p <call20>');
-    end
 end
 
 profile.OnLoad = function()

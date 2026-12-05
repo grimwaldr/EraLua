@@ -2,27 +2,26 @@ local profile = {};
 gcinclude = gFunc.LoadFile('common\\gcinclude.lua');
 
 --[[
-BLM - Phoenix XI (75 cap). Same layout as RDM, on the shared common folder.
+BLM - Phoenix XI (75 cap). Offensive caster on the shared common folder; its own idle/ability/midcast logic below.
 Sets ending in _Priority take a list per slot; the first item you own at your level is used.
-Cycles:  /battle  Support | Tank       (Tank: no TP set while engaged, Cure_Tank, enmity on Blind/Flash)
-         /spell   Accuracy | Potency   (Nuke_*, INT_*, MND_* sets)
-         /idle    Default | Support | Hybrid | PDT | MDT  (/equippdt, /equipmdt jump straight there)
+Cycles:  /spell   Accuracy | Potency   (Nuke_*, INT_*, MND_* sets)
+         /idle    Default | PDT | MDT  (/equippdt, /equipmdt jump straight there)
          /resist  Fire | Earth | Wind | Ice | Thunder    (/equipresist locks Resist_<element> for 7 seconds)
 Midcast:
-  Enfeebling: staff -> MND_<Spell> (Slow, Paralyze) | INT_<Spell> + Midcast_Enmity on Tank (Blind, Flash) | INT_<Spell> (rest; Dia gets staff only)
+  Enfeebling: staff -> MND_<Spell> (Slow, Paralyze, Silence) | INT_<Spell> (rest; Dia gets staff only)
   Elemental:  staff -> Elemental_Debuff (Burn, Frost...) | Nuke_<Spell> + obi
-  Dark: Dark + staff + obi.  Cure: Cure_<Battle>.  Enhancing: Enhancing_PhalanxBarspell | Stoneskin | Enhancing_General (+ SneakInvis)
+  Dark: Dark + staff + obi.  Cure / Curaga (emergency heals): Cure.  Enhancing: Stoneskin | Enhancing_General (+ SneakInvis)
   Utsusemi: Utsusemi. Anything else: Haste.
-Abilities: Idle_PDT (Elemental Seal / Manafont use sets named after them if you add one).
+Abilities: Idle_PDT, then a set named after the ability if you add one (ElementalSeal, Manafont).
 Staves are picked from what you own (HQ first); /fight locks Main/Sub so meleeing doesn't lose TP to staff swaps.
-Commands: /elecycle /nuke # /battle /spell /idle /resist /equippdt /equipmdt /equipresist /fight /dt /gckeys /gcdisplay
+Commands: /elecycle /nuke # /spell /idle /resist /equippdt /equipmdt /equipresist /fight /dt /gckeys /gcdisplay
 ]]
 
 local sets = {
     Precast_Priority = {
         Ear2 = 'Loquac. Earring',
     },
-    Cure_Support_Priority = {
+    Cure_Priority = { -- emergency Cure / Curaga
         Main = {'Apollo\'s Staff', 'Light Staff'},
         Ammo = 'Hedgehog Bomb',
         Head = {'Mahatma Hat', 'Errant Hat'},
@@ -37,8 +36,6 @@ local sets = {
         Waist = {'Penitent\'s Rope', 'Reverend Sash', 'Friar\'s Rope'},
         Feet = {'Mahatma Pigaches', 'Errant Pigaches'},
     },
-    Cure_Tank = {},
-    Midcast_Enmity = {},
     Utsusemi = {},
     Stoneskin_Priority = {
         Main = {'Mythic Wand +1', 'Mythic Wand', 'Solid Wand', 'Yew Wand +1', 'Yew Wand'},
@@ -112,7 +109,7 @@ local sets = {
         Back = {'Prism Cape', 'Rainbow Cape', 'White Cape +1', 'White Cape'},
         Waist = {'Penitent\'s Rope', 'Reverend Sash', 'Friar\'s Rope'},
         Legs = {'Mahatma Slops', 'Errant Slops'},
-        Feet = {'Mahatma Pigaches', 'Errant Pigaches', 'Elder\'s Braguette'},
+        Feet = {'Mahatma Pigaches', 'Errant Pigaches'},
     },
     INT_Accuracy_Priority = {
         Ammo = {'Phtm. Tathlum', 'Morion Tathlum'},
@@ -158,17 +155,12 @@ local sets = {
         Waist = 'Penitent\'s Rope',
         Legs = {'Mahatma Slops', 'Errant Slops'},
     },
-    CC_Enfeebling = {
-    },
     Idle_PDT = {
     },
     Idle_MDT = {
     },
     Enhancing_General = {
         Legs = 'Nashira Seraweels',
-    },
-    Enhancing_PhalanxBarspell = {
-        Neck = 'Enhancing Torque',
     },
     Idle_Default_Priority = {
         Main = {'Terra\'s Staff', 'Earth Staff', 'Solid Wand'},
@@ -184,10 +176,6 @@ local sets = {
         Waist = {'Powerful Rope', 'Hierarch Belt', 'Reverend Sash'},
         Legs = {'Nashira Seraweels'},
         Feet = {'Mahatma Pigaches', 'San d\'Orian Clogs'},
-    },
-    Idle_Support = {
-    },
-    Idle_Hybrid = {
     },
     Town = {
         Main = 'Aquilo\'s Staff',
@@ -225,10 +213,6 @@ local sets = {
         Legs = {'Nashira Seraweels', 'Mahatma Slops', 'Errant Slops'},
         Feet = {'Mahatma Pigaches', 'Errant Pigaches'},
     },
-    Convert_Tank = {
-    },
-    Convert_Support = {
-    },
     Resist_Fire = {
     },
     Resist_Ice = {
@@ -258,8 +242,6 @@ local sets = {
     },
 };
 sets.Ws_Default = sets.Ws_Default or {};
-sets.Ws_SavageBlade = sets.Ws_SavageBlade or {};
-sets.Ws_SpiritsWithin = sets.Ws_SpiritsWithin or {};
 profile.Sets = sets;
 
 profile.Packer = {
@@ -316,9 +298,9 @@ profile.KeyBinds = {
 -- Shared handlers for precast, items, ranged and WS; custom idle/ability/midcast logic replaces the rest below.
 gcinclude.UseGenericHandlers(profile);
 
-local MndDebuffs = T{'Slow', 'Paralyze'};
+-- Phoenix enfeebling stats (scripts/globals/spells/enfeebling_spell.lua): Slow, Paralyze and Silence use MND, the rest INT.
+local MndDebuffs = T{'Slow', 'Paralyze', 'Silence'};
 local WhateverDebuffs = T{'Dia', 'Dia II'};
-local EnmityDebuffs = T{'Blind', 'Flash'};
 local ElementalDebuffs = T{'Burn', 'Rasp', 'Drown', 'Choke', 'Frost', 'Shock'};
 
 profile.HandleDefault = function()
@@ -326,7 +308,7 @@ profile.HandleDefault = function()
     gcinclude.SetManager:Recompute();
     if player.Status == 'Resting' then
         gcinclude.EquipIfExists('Resting');
-    elseif player.Status == 'Engaged' and gcdisplay.GetCycle('BattleType') ~= 'Tank' then
+    elseif player.Status == 'Engaged' then
         gcinclude.EquipIfExists('TP');
     else
         gcinclude.EquipIfExists('Idle_' .. gcdisplay.GetCycle('IdleType'));
@@ -344,15 +326,11 @@ end
 profile.HandleMidcast = function()
     local spell = gData.GetAction();
     local spellType = gcdisplay.GetCycle('SpellType');
-    local battle = gcdisplay.GetCycle('BattleType');
 
     if spell.Skill == 'Enfeebling Magic' then
         gcinclude.EquipStaff(spell.Element);
         if MndDebuffs:contains(gcinclude.Family(spell.Name)) then
             gcinclude.EquipIfExists('MND_' .. spellType);
-        elseif EnmityDebuffs:contains(spell.Name) and battle == 'Tank' then
-            gcinclude.EquipIfExists('INT_' .. spellType);
-            gcinclude.EquipIfExists('Midcast_Enmity');
         elseif not WhateverDebuffs:contains(spell.Name) then
             gcinclude.EquipIfExists('INT_' .. spellType);
         end
@@ -368,11 +346,9 @@ profile.HandleMidcast = function()
         gcinclude.EquipIfExists('Dark');
         gcinclude.EquipElemental(spell);
     elseif string.find(spell.Name, 'Cure') or string.find(spell.Name, 'Curaga') then
-        gcinclude.EquipIfExists('Cure_' .. battle);
+        gcinclude.EquipIfExists('Cure');
     elseif spell.Skill == 'Enhancing Magic' then
-        if string.find(spell.Name, 'Phalanx') or string.find(spell.Name, '^Bar') then
-            gcinclude.EquipIfExists('Enhancing_PhalanxBarspell');
-        elseif spell.Name == 'Stoneskin' then
+        if spell.Name == 'Stoneskin' then
             gcinclude.EquipIfExists('Stoneskin');
         else
             gcinclude.EquipIfExists('Enhancing_General');
@@ -385,16 +361,6 @@ profile.HandleMidcast = function()
     end
 end
 
-profile.OnCommand = function(args)
-    if args[1] == 'synth' then
-        for i = 1, tonumber(args[2]) or 1 do
-            AshitaCore:GetChatManager():QueueCommand(-1, '/lastsynth');
-            coroutine.sleep(23);
-        end
-        AshitaCore:GetChatManager():QueueCommand(-1, '/p <call20>');
-    end
-end
-
 profile.OnLoad = function()
     gSettings.AllowAddSet = true;
     gcinclude.SetupJob(profile, {
@@ -402,9 +368,8 @@ profile.OnLoad = function()
         WeaponLock = {'Main', 'Sub'},
         ElementalStaff = true,
     });
-    gcinclude.AddCycle('BattleType', {'Support', 'Tank'}, 'battle', 'Battle Type');
     gcinclude.AddCycle('SpellType', {'Accuracy', 'Potency'}, 'spell', 'Spell Type');
-    gcinclude.AddCycle('IdleType', {'Default', 'Support', 'Hybrid', 'PDT', 'MDT'}, 'idle', 'Idle Type');
+    gcinclude.AddCycle('IdleType', {'Default', 'PDT', 'MDT'}, 'idle', 'Idle Type');
     gcinclude.AddCycle('ResistElement', {'Fire', 'Earth', 'Wind', 'Ice', 'Thunder'}, 'resist', 'Resist Element');
     gcinclude.AddCommand('equippdt', function() gcdisplay.SetCycle('IdleType', 'PDT') gcinclude.StatusMessage('Idle Type', 'PDT') end);
     gcinclude.AddCommand('equipmdt', function() gcdisplay.SetCycle('IdleType', 'MDT') gcinclude.StatusMessage('Idle Type', 'MDT') end);
