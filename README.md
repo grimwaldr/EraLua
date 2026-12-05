@@ -67,6 +67,8 @@ A job's own bind on the same key wins over these.
 
 Holding a fishing rod in the Range slot equips the Fishing set automatically (rod and bait stay on). `/fishset` and `/helmset` force those sets on; each slot uses the HQ piece first, then NQ.
 
+`/craftset <craft>` puts on that craft's guild point gear: smock (or apron), gloves where the craft has them, and torque. Any prefix works (`wood`, `smith`, `gold`, `cloth`, `leather`, `bone`, `alch`, `cook`). `/craftset` alone toggles the last craft.
+
 Job commands are listed in the comment at the top of each job file.
 
 ## Adding a job
@@ -100,6 +102,7 @@ Everything was checked against the [Phoenix server repo](https://github.com/phoe
 - **Weapon skills:** `sql/weapon_skills.sql`. Includes the quest, relic and mythic WS (Leaden Salute, Trueflight, Atonement, Expiacion).
 - **Utsusemi:** a cast only lands over shadows of the same or lower tier (`scripts/globals/spells/enhancing_ninjutsu.lua`), so only Ichi over Ni needs a cancel. Cancelling before Ni could leave you with no shadows if Ni was interrupted.
 - **Sneak / Invisible:** random 30-300s base duration plus gear bonuses (`modules/phoenix/lua/globals/spells/enhancing_spell.lua`). Skulker's Cape is the only gear with the bonus, and items ignore gear entirely, so there is no swap for oils and powders. Silent Oil does nothing while Sneak is up (`modules/era/lua/items/pot_of_silent_oil.lua`), hence the cancel.
+- **Crafting gear:** `sql/item_mods.sql`. Guild smocks, aprons and gloves give +1 skill and torques +2. Guild cuffs and belts carry no crafting stats, and craft rings block HQ results for their craft, so neither is in the sets.
 - **Hasso:** no gear at 75 enhances it (`modules/era/lua/globals/job_utils/samurai.lua`), so only SAM has a Hasso set.
 - **Song elements:** `sql/spell_list.sql`. Lullaby and Finale are Light, Elegy is Earth, and each Threnody carries its counter element (Ice Threnody is Fire), so the elemental staff lookup picks the right staff for each song.
 - **Minstrel's Ring / Earring:** `sql/item_latents.sql`. The ring needs 75% HP or less and under 100 TP when the song starts; the earring needs 25% HP or less and under 100 TP.

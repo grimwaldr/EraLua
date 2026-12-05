@@ -15,12 +15,46 @@ gcinclude.sets = T{
     },
     Reraise = {      -- /rrset toggles this on (e.g. Reraise Hairpin / Reraise Gorget / Reraise Earring)
     },
-    Crafting = {     -- /craftset
-        Body = 'Tanner\'s Apron',
-        Hands = 'Tanner\'s Gloves',
+    -- /craftset <craft> (guild point gear, +1 skill each, torque +2). /craftset alone toggles the last craft.
+    Crafting = {
+        Woodworking = {
+            Body = {'Carpenter\'s Smock', 'Carpenter\'s Apron'},
+            Hands = {'Carpenter\'s Gloves'},
+            Neck = {'Carver\'s Torque'},
+        },
+        Smithing = {
+            Body = {'Blksmith. Smock', 'Blacksmith\'s Apn.'},
+            Hands = {'Smithy\'s Mitts'},
+            Neck = {'Smithy\'s Torque'},
+        },
+        Goldsmithing = {
+            Body = {'Goldsmith\'s Smock', 'Goldsmith\'s Apron'},
+            Neck = {'Goldsm. Torque'},
+        },
+        Clothcraft = {
+            Body = {'Weaver\'s Smock', 'Weaver\'s Apron'},
+            Neck = {'Weaver\'s Torque'},
+        },
+        Leathercraft = {
+            Body = {'Tanner\'s Smock', 'Tanner\'s Apron'},
+            Hands = {'Tanner\'s Gloves'},
+            Neck = {'Tanner\'s Torque'},
+        },
+        Bonecraft = {
+            Body = {'Bonewrk. Smock', 'Boneworker\'s Apn.'},
+            Neck = {'Bone. Torque'},
+        },
+        Alchemy = {
+            Body = {'Alchemist\'s Smock', 'Alchemist\'s Apron'},
+            Neck = {'Alchemst. Torque'},
+        },
+        Cooking = {
+            Body = {'Culinarian\'s Smock', 'Culinarian\'s Apron'},
+            Neck = {'Culin. Torque'},
+        },
     },
     Fishing = {      -- /fishset, and automatically while a fishing rod is in the Range slot
-        Body = {'Angler\'s Tunica', 'Fsh. Tunica'},
+        Body = {'Angler\'s Tunica', 'Fsh. Tunica', 'Fisherman\'s Smock'},
         Hands = {'Angler\'s Gloves', 'Fsh. Gloves'},
         Legs = {'Angler\'s Hose', 'Fisherman\'s Hose'},
         Feet = {'Waders', 'Angler\'s Boots', 'Fisherman\'s Boots'},
@@ -150,6 +184,7 @@ gcinclude.NinNukes = T{'Katon: Ichi', 'Katon: Ni', 'Hyoton: Ichi', 'Hyoton: Ni',
 gcinclude.BuffId = { Sneak = 71, Invisible = 69, Stoneskin = 37, Blink = 36, Deodorize = 70, CopyImage = {66, 444, 445, 446} };
 
 gcinclude.CraftSet = false;
+gcinclude.Craft = 'Leathercraft';   -- last craft picked with /craftset <craft>
 gcinclude.FishSet = false;
 gcinclude.HelmSet = false;
 gcinclude.RRSet = false;
@@ -356,9 +391,25 @@ local function SetupCommonCommands()
             gcinclude.Message('Usage: /setcycle <cycle> <value>');
         end
     end);
-    gcinclude.AddCommand('craftset', function()
-        gcinclude.CraftSet = not gcinclude.CraftSet;
-        gcinclude.StatusMessage('Crafting Set', gcinclude.CraftSet);
+    -- /craftset <craft> turns on that craft's set (any prefix: wood, smith, gold, cloth, leather, bone, alch, cook).
+    -- /craftset alone toggles the last one.
+    gcinclude.AddCommand('craftset', function(args)
+        if args[2] ~= nil then
+            local want = string.lower(args[2]);
+            local found = nil;
+            for craft, _ in pairs(gcinclude.sets.Crafting) do
+                if string.sub(string.lower(craft), 1, #want) == want then found = craft end
+            end
+            if found == nil then
+                gcinclude.Message('Usage: /craftset [wood|smith|gold|cloth|leather|bone|alch|cook]');
+                return;
+            end
+            gcinclude.Craft = found;
+            gcinclude.CraftSet = true;
+        else
+            gcinclude.CraftSet = not gcinclude.CraftSet;
+        end
+        gcinclude.StatusMessage('Crafting Set (' .. gcinclude.Craft .. ')', gcinclude.CraftSet);
     end);
     gcinclude.AddCommand('fishset', function()
         gcinclude.FishSet = not gcinclude.FishSet;
@@ -540,7 +591,7 @@ function gcinclude.CheckDefault()
         if gData.GetPet() ~= nil then gcinclude.EquipIfExists('Pet_Dt') end
     end
     gcinclude.CheckCommonDebuffs();
-    if gcinclude.CraftSet then gcinclude.EquipShared(gcinclude.sets.Crafting) end
+    if gcinclude.CraftSet then gcinclude.EquipShared(gcinclude.sets.Crafting[gcinclude.Craft]) end
     if gcinclude.HelmSet then gcinclude.EquipShared(gcinclude.sets.Helm) end
     if gcinclude.FishSet or gcinclude.HoldingRod() then
         gcinclude.EquipShared(gcinclude.sets.Fishing);
