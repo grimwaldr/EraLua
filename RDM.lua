@@ -9,7 +9,7 @@ Cycles:  /battle  Support | Tank       (Tank: no TP set while engaged, Cure_Tank
          /idle    Default | Support | Hybrid | PDT | MDT  (/equippdt, /equipmdt jump straight there)
          /resist  Fire | Earth | Wind | Ice | Thunder    (/equipresist locks Resist_<element> for 7 seconds)
 Midcast:
-  Enfeebling: staff -> MND_<Spell> (Slow, Paralyze) | INT_<Spell> + Midcast_Enmity on Tank (Blind, Flash) | INT_<Spell> (rest; Dia gets staff only)
+  Enfeebling: staff -> MND_<Spell> (Slow, Paralyze, Silence) | INT_<Spell> + Midcast_Enmity on Tank (Blind, Flash) | INT_<Spell> (rest; Dia gets staff only)
   Elemental:  staff -> Elemental_Debuff (Burn, Frost...) | Nuke_<Spell> + obi
   Dark: Dark + staff + obi.  Cure: Cure_<Battle>.  Enhancing: Enhancing_PhalanxBarspell | Stoneskin | Enhancing_General (+ SneakInvis)
   Utsusemi: Utsusemi. Anything else: Haste.
@@ -359,7 +359,8 @@ profile.KeyBinds = {
 -- Shared handlers for precast, items, ranged and WS; custom idle/ability/midcast logic replaces the rest below.
 gcinclude.UseGenericHandlers(profile);
 
-local MndDebuffs = T{'Slow', 'Paralyze'};
+-- Phoenix enfeebling stats (scripts/globals/spells/enfeebling_spell.lua): Slow, Paralyze and Silence use MND, the rest INT.
+local MndDebuffs = T{'Slow', 'Paralyze', 'Silence'};
 local WhateverDebuffs = T{'Dia', 'Dia II'};
 local EnmityDebuffs = T{'Blind', 'Flash'};
 local ElementalDebuffs = T{'Burn', 'Rasp', 'Drown', 'Choke', 'Frost', 'Shock'};
