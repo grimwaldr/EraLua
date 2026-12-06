@@ -5,7 +5,7 @@ gcinclude = gFunc.LoadFile('common\\gcinclude.lua');
 RNG - Phoenix XI (75 cap). Set order and naming: "Generic job handlers" in common/gcinclude.lua.
 Ranged: Preshot (commented out, see the set) | Midshot -> Midshot_Acc (/meleeset Acc) -> Barrage (Midshot_Acc first).
 Fenrir's Earring (Phoenix latent: ATT +10 by day, RATT +10 at night): Tp_Day goes on over your TP set from
-06:00 to 18:00 while engaged, and Midshot_Night goes on over your Midshot sets from 18:00 to 06:00.
+06:00 to 18:00 while engaged, and Ranged_Night goes on over Midshot and physical ranged WS from 18:00 to 06:00.
 WS: Ws_Default -> Ws_<Mode> -> Ws_SlugShot / Ws_Detonator / Ws_Trueflight (+ Korin Obi when day/weather help)... Ranged WS skip the distance check.
 Commands: /bolt <name> /shoot <ammo> /meleeset (Default/Acc) /dt /setcycle /wsdistance /gckeys /gcdisplay
 ]]
@@ -82,7 +82,10 @@ local sets = {
     -- },
     Midshot = {
     },
-    Midshot_Night = { -- 18:00-06:00: Fenrir's Earring gives RATT +10 at night
+    -- 18:00-06:00: Fenrir's Earring gives RATT +10 at night. Used on Midshot and on physical ranged WS
+    -- (not Trueflight). It beats a Triumph Earring there: ranged WS have no STR modifier on Phoenix, so STR +2
+    -- is about +1 base damage through fSTR, while RATT +10 raises the attack/defense ratio by roughly 2-3%.
+    Ranged_Night = {
         Ear2 = 'Fenrir\'s Earring',
     },
     Barrage_Priority = {
@@ -185,9 +188,22 @@ profile.OnDefault = function(player)
     if player.Status == 'Engaged' and time >= 6.00 and time < 18.00 then gcinclude.EquipIfExists('Tp_Day') end
 end
 
-profile.OnMidshot = function()
+local function IsNight()
     local time = gData.GetEnvironment().Time;
-    if time < 6.00 or time >= 18.00 then gcinclude.EquipIfExists('Midshot_Night') end
+    return time ~= nil and (time < 6.00 or time >= 18.00);
+end
+
+-- Ranged WS that are magic damage, so ranged attack does nothing for them.
+local MagicRangedWS = T{'Trueflight'};
+
+profile.OnMidshot = function()
+    if IsNight() then gcinclude.EquipIfExists('Ranged_Night') end
+end
+
+profile.OnWeaponskill = function(ws)
+    if IsNight() and gcinclude.DistanceWS:contains(ws.Name) and not MagicRangedWS:contains(ws.Name) then
+        gcinclude.EquipIfExists('Ranged_Night');
+    end
 end
 
 profile.OnLoad = function()
