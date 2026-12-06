@@ -4,7 +4,8 @@ gcinclude = gFunc.LoadFile('common\\gcinclude.lua');
 --[[
 RNG - Phoenix XI (75 cap). Set order and naming: "Generic job handlers" in common/gcinclude.lua.
 Ranged: Preshot (commented out, see the set) | Midshot -> Midshot_Acc (/meleeset Acc) -> Barrage (Midshot_Acc first).
-Engaged at night (18:00-06:00): Tp_Night on top of your TP set.
+Fenrir's Earring (Phoenix latent: ATT +10 by day, RATT +10 at night): Tp_Day goes on over your TP set from
+06:00 to 18:00 while engaged, and Midshot_Night goes on over your Midshot sets from 18:00 to 06:00.
 WS: Ws_Default -> Ws_<Mode> -> Ws_SlugShot / Ws_Detonator / Ws_Trueflight (+ Korin Obi when day/weather help)... Ranged WS skip the distance check.
 Commands: /bolt <name> /shoot <ammo> /meleeset (Default/Acc) /dt /setcycle /wsdistance /gckeys /gcdisplay
 ]]
@@ -43,7 +44,7 @@ local sets = {
         Legs = 'Galliard trousers',
         Feet = 'Scout\'s Socks',
     },
-    Tp_Night = {
+    Tp_Day = { -- 06:00-18:00 while engaged: Fenrir's Earring gives ATT +10 in daytime
         Ear2 = 'Fenrir\'s Earring',
     },
     Tp_Acc = {
@@ -80,6 +81,9 @@ local sets = {
     --     Body = {'Sct. Jerkin +1', 'Scout\'s Jerkin'}, -- Rapid Shot +5
     -- },
     Midshot = {
+    },
+    Midshot_Night = { -- 18:00-06:00: Fenrir's Earring gives RATT +10 at night
+        Ear2 = 'Fenrir\'s Earring',
     },
     Barrage_Priority = {
         Hands = {'Htr. Bracers +1', 'Hunter\'s Bracers'},
@@ -178,7 +182,12 @@ profile.KeyBinds = {
 
 profile.OnDefault = function(player)
     local time = gData.GetEnvironment().Time;
-    if player.Status == 'Engaged' and (time < 6.00 or time >= 18.00) then gcinclude.EquipIfExists('Tp_Night') end
+    if player.Status == 'Engaged' and time >= 6.00 and time < 18.00 then gcinclude.EquipIfExists('Tp_Day') end
+end
+
+profile.OnMidshot = function()
+    local time = gData.GetEnvironment().Time;
+    if time < 6.00 or time >= 18.00 then gcinclude.EquipIfExists('Midshot_Night') end
 end
 
 profile.OnLoad = function()
