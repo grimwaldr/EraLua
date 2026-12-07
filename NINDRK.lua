@@ -143,7 +143,6 @@ profile.KeyBinds = {
     {'+q', '/ws "Blade: Ku" <t>'},
     {'^q', '/ws "Blade: Metsu" <t>'},
     {'e', '/ja "Provoke" <t>'},
-    {'g', '/ra <t>'},  -- throw / pull, same key as COR
     {'+e', '/ma "Stun" <t>'},
     {'1', '/ja "Souleater" <me>'},
     {'2', '/ja "Last Resort" <me>'},
