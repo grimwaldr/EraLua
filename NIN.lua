@@ -111,6 +111,7 @@ profile.KeyBinds = {
     {'^q', '/ws "Blade: Teki" <t>'},
     {'!q', '/ws "Blade: To" <t>'},
     {'e', '/ja "Provoke" <t>'},
+    {'g', '/ra <t>'},  -- throw / pull, same key as COR
     {'1', '/ja "Berserk" <me>'},
     {'2', '/ja "Warcry" <me>'},
     {'u', '/ma "Kurayami: Ichi" <t>'},
